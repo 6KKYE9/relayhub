@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/kkye69/relayhub/internal/proxy"
 	"github.com/kkye69/relayhub/internal/stats"
@@ -22,5 +23,6 @@ func main() {
 	mux := proxy.Mux(backends, st)
 	fmt.Printf("relayhub 监听 %s，转发到 %s\n", *addr, *api)
 	fmt.Println("流量统计: GET /__stats")
-	log.Fatal(http.ListenAndServe(*addr, mux))
+	srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	log.Fatal(srv.ListenAndServe())
 }
